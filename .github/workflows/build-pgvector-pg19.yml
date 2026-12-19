@@ -1,0 +1,81 @@
+name: Build pgvector v1.0.0 for PostgreSQL 19 x64
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - name: Check out official pgvector v1.0.0
+        uses: actions/checkout@v7
+        with:
+          repository: pgvector/pgvector
+          ref: v1.0.0
+          path: pgvector-src
+          persist-credentials: false
+
+      - name: Download official PostgreSQL 19.0 x64 headers and libraries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $ProgressPreference = "SilentlyContinue"
+          $zip = Join-Path $env:RUNNER_TEMP "postgresql-19.0-4-windows-x64-binaries.zip"
+          $url = "https://get.enterprisedb.com/postgresql/postgresql-19.0-4-windows-x64-binaries.zip"
+          $expected = "f46b3a4e94a932a3627e0ebc88935a13ed61cee9f6c476b6860635a76eb37e80"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "PostgreSQL archive checksum mismatch: $actual"
+          }
+          $extract = Join-Path $env:RUNNER_TEMP "pg19"
+          Expand-Archive -Path $zip -DestinationPath $extract -Force
+          $pgRoot = Join-Path $extract "pgsql"
+          if (!(Test-Path "$pgRoot\include\server\optimizer\extendplan.h")) {
+            throw "PostgreSQL 19 server headers are missing"
+          }
+          if (!(Test-Path "$pgRoot\lib\postgres.lib")) {
+            throw "PostgreSQL import library is missing"
+          }
+          "PGROOT=$pgRoot" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Compile pgvector with MSVC x64
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS_PATH=%%i"
+          if not defined VS_PATH exit /b 1
+          call "%VS_PATH%\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          cd /d "%GITHUB_WORKSPACE%\pgvector-src"
+          nmake /NOLOGO /F Makefile.win
+          if errorlevel 1 exit /b 1
+          if not exist vector.dll exit /b 1
+          if not exist sql\vector--1.0.0.sql exit /b 1
+
+      - name: Package PostgreSQL 19 x64 extension files
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $src = Join-Path $env:GITHUB_WORKSPACE "pgvector-src"
+          $pkg = Join-Path $env:GITHUB_WORKSPACE "dist\pgvector-v1.0.0-pg19-x64"
+          New-Item -ItemType Directory -Force -Path "$pkg\lib", "$pkg\share\extension", "$pkg\include\server\extension\vector" | Out-Null
+          Copy-Item "$src\vector.dll" "$pkg\lib\vector.dll"
+          Copy-Item "$src\vector.control" "$pkg\share\extension\"
+          Copy-Item "$src\sql\vector--*.sql" "$pkg\share\extension\"
+          Copy-Item "$src\src\halfvec.h", "$src\src\sparsevec.h", "$src\src\vector.h" "$pkg\include\server\extension\vector\"
+          $lines = Get-ChildItem -Path $pkg -Recurse -File | Sort-Object FullName | ForEach-Object {
+            $relative = $_.FullName.Substring($pkg.Length + 1).Replace("\", "/")
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $relative"
+          }
+          Set-Content -Path "$pkg\SHA256SUMS.txt" -Value $lines -Encoding ascii
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pgvector-v1.0.0-pg19-x64
+          path: dist/pgvector-v1.0.0-pg19-x64
+          if-no-files-found: error
+          retention-days: 7

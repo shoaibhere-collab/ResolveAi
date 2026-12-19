@@ -1,0 +1,30 @@
+# ResolveAI backend runtime dependencies.
+# Python 3.15 — requires FastAPI >=0.162.3 and pydantic >=2.14 for cp315 wheels.
+# Pins are minor-ranged: FastAPI is 0.x, so breaking changes may land in any minor.
+
+fastapi>=0.166,<0.167
+uvicorn[standard]>=0.56,<0.57
+pydantic>=2.14.4,<3
+pydantic-settings>=2.16,<3
+
+sqlalchemy>=2.1,<2.2
+alembic>=1.20,<1.21
+
+# PostgreSQL driver: psycopg 3.
+psycopg[binary]>=3.3,<3.4
+
+# JWT access tokens.
+PyJWT>=2.10,<3
+
+# PDF text extraction for the knowledge base (free, local, no network).
+pypdf>=7.3,<8
+
+# Multipart form parsing for knowledge file uploads.
+python-multipart>=0.0.20,<1
+
+# Local CPU embeddings (Bekko, ONNX via OpenVINO). Lazy-loaded on first use.
+openvino>=2026.5,<2027
+tokenizers>=0.23,<1
+huggingface-hub>=0.27,<1
+numpy>=2.5,<3
+pgvector>=0.4,<1

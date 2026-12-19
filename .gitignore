@@ -1,0 +1,47 @@
+# ---- Secrets / environment ----
+# Never commit real credentials. .env.example is the only env file tracked.
+.env
+.env.*
+!.env.example
+
+# ---- Node / Next.js ----
+node_modules/
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---- Uploaded knowledge files (local storage) ----
+backend/storage/
+
+# ---- Databases (local dev only) ----
+*.db
+*.db-journal
+*.sqlite3
+
+# ---- Local logs ----
+*.log
+
+# ---- Local QA artifacts ----
+qa-screenshots/
+pgvector-pg19-build/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
