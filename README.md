@@ -36,19 +36,33 @@ flowchart LR
 
 ## Screenshots
 
-![Dashboard overview](docs/screenshots/dashboard.png)
+### 1. Signup
 
-![Inbox and conversation list](docs/screenshots/inbox.png)
+![Signup page](docs/screenshots/signup.png)
 
-![Conversation detail with AI reply suggestion](docs/screenshots/conversation-detail.png)
-
-![Knowledge upload and search](docs/screenshots/knowledge-base.png)
-
-![Ticket classification](docs/screenshots/tickets.png)
+### 2. Login
 
 ![Login page](docs/screenshots/login.png)
 
-![Signup page](docs/screenshots/signup.png)
+### 3. Dashboard
+
+![Dashboard overview](docs/screenshots/dashboard.png)
+
+### 4. Inbox
+
+![Inbox and conversation list](docs/screenshots/inbox.png)
+
+### 5. Conversation Detail with AI Reply
+
+![Conversation detail with AI reply suggestion](docs/screenshots/conversation-detail.png)
+
+### 6. Knowledge Base
+
+![Knowledge upload and search](docs/screenshots/knowledge-base.png)
+
+### 7. Tickets with AI Classification
+
+![Ticket classification](docs/screenshots/tickets.png)
 
 ## Prerequisites
 
