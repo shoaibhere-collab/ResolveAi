@@ -169,6 +169,21 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in text.split(",") if origin.strip()]
         return value
 
+    @model_validator(mode="after")
+    def _validate_production_cors(self):
+        """Prevent insecure CORS defaults in production."""
+        if self.app_env == "production":
+            if not self.cors_origins:
+                raise ValueError("CORS_ORIGINS must be set in production")
+            for origin in self.cors_origins:
+                lowered = origin.lower()
+                if lowered == "*" or "localhost" in lowered or "127.0.0.1" in lowered:
+                    raise ValueError(
+                        "CORS_ORIGINS must not include localhost, 127.0.0.1, or "
+                        "wildcard origins in production"
+                    )
+        return self
+
     @property
     def knowledge_storage_path(self):
         """Absolute path of the knowledge base file storage."""
