@@ -46,6 +46,10 @@ flowchart LR
 
 ![Ticket classification](docs/screenshots/tickets.png)
 
+![Login page](docs/screenshots/login.png)
+
+![Signup page](docs/screenshots/signup.png)
+
 ## Prerequisites
 
 - Python 3.11 or newer
