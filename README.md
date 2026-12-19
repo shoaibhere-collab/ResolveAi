@@ -1,63 +1,157 @@
 # ResolveAI
 
-Multi-tenant AI customer support SaaS. One repository, two independently runnable apps.
+ResolveAI is an AI-powered customer support platform. It combines a Next.js dashboard with a FastAPI backend to manage conversations, tickets, knowledge-base documents, and AI-assisted replies. The platform uses retrieval-augmented generation (RAG) to ground AI answers in uploaded PDF and TXT documents, classifies tickets with confidence and review flags, and requires human approval before AI replies are sent.
 
-## Layout
+## Highlights
 
-| Path | Responsibility |
-| --- | --- |
-| `frontend/` | Next.js + TypeScript. Presentation and transport only — no database access, no secrets, no tenant logic. |
-| `backend/` | FastAPI. Owns authentication, authorization, tenant isolation, persistence, and AI calls. |
+- Multi-tenant companies with owner, admin, agent, and viewer roles.
+- Secure JWT authentication with token revocation and mandatory password updates.
+- PDF and TXT knowledge uploads with text extraction, chunking, and pgvector search.
+- Grounded AI replies with citations and human approval.
+- Ticket classification with confidence, urgency, and review indicators.
+- Distributed login throttling across IP and account dimensions.
+- Health checks, audit-friendly validation errors, and security headers.
 
-The frontend talks to the backend only through `/api/v1`. Tenant identity is resolved
-server-side from the authenticated principal and is never accepted from the client.
+## Architecture
 
-## Status: Phase 1 (scaffold)
-
-This phase creates folder structure and configuration only. Application code, models,
-routes, and pages are intentionally not implemented yet.
-
-Placeholders created: `.gitignore`, `.env.example`, `frontend/package.json`,
-`frontend/tsconfig.json`, `frontend/next.config.ts`, `backend/requirements.txt`,
-`backend/requirements-dev.txt`, `backend/alembic.ini`.
-
-## Setup (not yet executed)
-
-Backend — create the virtual environment from one explicit interpreter path:
-
+```mermaid
+flowchart LR
+    Browser["Browser / Next.js UI"] --> Next["Next.js App Router"]
+    Next --> API["FastAPI API"]
+    API --> Auth["Auth and permissions"]
+    API --> Conversations["Conversations and tickets"]
+    API --> Knowledge["Knowledge ingestion"]
+    Knowledge --> Storage["Local file storage"]
+    Knowledge --> Embeddings["Local ONNX embeddings"]
+    Knowledge --> Postgres["PostgreSQL + pgvector"]
+    Conversations --> Postgres
+    API --> AI["OpenAI-compatible AI provider"]
 ```
+
+## Tech stack
+
+- Frontend: Next.js 16, React 19, TypeScript, Tailwind CSS 4, Vitest
+- Backend: FastAPI, SQLAlchemy, Alembic, Pydantic, PostgreSQL, pgvector
+- AI: OpenAI-compatible chat API plus local ONNX embeddings
+
+## Screenshots
+
+Screenshots are not included yet. Add them under `docs/screenshots/` and link them here.
+
+- `docs/screenshots/dashboard.png` - Dashboard overview
+- `docs/screenshots/tickets.png` - Ticket classification
+- `docs/screenshots/knowledge-base.png` - Knowledge upload and search
+- `docs/screenshots/conversations.png` - Conversation and AI reply review
+
+## Prerequisites
+
+- Python 3.11 or newer
+- Node.js 20 or newer
+- PostgreSQL 16 or newer with pgvector
+- A virtual environment in `backend/.venv`
+
+## Local setup
+
+Backend:
+
+```bash
 cd backend
 python -m venv .venv
-.venv/Scripts/python -m pip install -r requirements-dev.txt
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+cp ../.env.example .env
+```
+
+Edit `backend/.env` or the repository root `.env` with real local values. The API reads `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS`.
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+cp ../.env.example .env.local
+```
+
+Set `NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1` in `frontend/.env.local`.
+
+Run the backend:
+
+```bash
+cd backend
+.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Run the frontend:
+
+```bash
+cd frontend
+npm run dev
+```
+
+Open http://localhost:3000.
+
+## Environment variables
+
+Use `.env.example` as the template. It contains placeholders only. Important variables include:
+
+- `APP_ENV`
+- `DATABASE_URL`
+- `JWT_SECRET`
+- `WIDGET_SESSION_SECRET`
+- `CORS_ORIGINS`
+- `NEXT_PUBLIC_API_BASE_URL`
+- `AI_API_KEY`, `AI_API_BASE`, and `AI_MODEL`
+- `SEED_DEMO_PASSWORD`
+
+Never commit real `.env` or `frontend/.env.local` files.
+
+## Database migrations
+
+Create a PostgreSQL database, then run:
+
+```bash
+cd backend
+DATABASE_URL="postgresql+psycopg://user:password@localhost:5432/resolveai" \
+  .venv/Scripts/python.exe -m alembic upgrade head
+```
+
+## Demo data
+
+Seed a fictional CloudDesk workspace:
+
+```bash
+cd backend
+SEED_DEMO_PASSWORD="choose-a-local-password" \
+  .venv/Scripts/python.exe -m scripts.seed_demo
+```
+
+Demo login uses workspace `clouddesk`, email `demo.owner@clouddesk.test`, and the password from `SEED_DEMO_PASSWORD`.
+
+## Testing
+
+Backend:
+
+```bash
+cd backend
+.venv/Scripts/python.exe -m pytest -q
 ```
 
 Frontend:
 
-```
+```bash
 cd frontend
-npm install
+npm run test
+npm run typecheck
+npm run lint
+npm run build
 ```
 
-Copy `.env.example` to `.env` and replace the placeholder secrets before running anything.
+## Security notes and limitations
 
-## Demo data (CloudDesk)
-
-Seed a fictional CloudDesk workspace in the local database. The script is safe to
-run more than once and does not change existing records.
-
-```
-cd backend
-.venv/Scripts/python.exe -m scripts.seed_demo
-```
-
-Local demo login (fictional credentials, not for production):
-
-- Workspace slug: `clouddesk`
-- Email: `demo.owner@clouddesk.test`
-- Password: value of `SEED_DEMO_PASSWORD` (required; no default is committed)
-
-## Deferred to later phases
-
-Billing (out of scope entirely), knowledge-base upload, AI provider integration,
-`backend/app/middleware`, `backend/app/services/ai`, `backend/scripts`,
-`frontend/hooks`, `frontend/middleware.ts`.
+- Passwords are hashed with bcrypt.
+- Access tokens are stored in an httpOnly cookie and include a token version for revocation.
+- Backend rate limits cover per-IP, per-IP-account, and global per-account failed logins.
+- Production requires a strong `JWT_SECRET`, HTTPS, strict `CORS_ORIGINS`, and protected file storage.
+- Uploaded files use local disk storage; use durable storage and backups in production.
+- AI replies require human approval before sending.
+- The demo seed password has no committed default.
+- Database migrations must be applied before first run.
