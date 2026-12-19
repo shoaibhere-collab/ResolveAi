@@ -166,6 +166,10 @@ npm run lint
 npm run build
 ```
 
+## Railway volume mount path configuration
+
+Mount a persistent volume at the path set by `KNOWLEDGE_STORAGE_DIR`. The default is `storage/knowledge`. Set the environment variable `KNOWLEDGE_STORAGE_DIR` to the mounted path, for example `/data/knowledge`, and ensure the directory is writable.
+
 ## Security notes and limitations
 
 - Passwords are hashed with bcrypt.

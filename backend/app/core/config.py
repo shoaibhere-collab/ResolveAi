@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     app_env: Literal["development", "production", "test"] = "development"
     debug: bool = False
 
+    # Network binding. Railway (and other PaaS) set PORT; default to 8000
+    # for local development so existing workflows keep working.
+    port: int = Field(default=8000, ge=1, le=65535)
+
     api_v1_prefix: str = "/api/v1"
 
     # ---- Authentication ----

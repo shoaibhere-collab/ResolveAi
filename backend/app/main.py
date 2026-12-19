@@ -7,6 +7,7 @@ Run locally from the ``backend/`` directory:
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
@@ -22,8 +23,11 @@ from app.db.session import dispose_engine
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Release pooled database connections when the app shuts down."""
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Initialize storage directory and release pooled database connections when the app shuts down."""
+    settings = get_settings()
+    storage_dir = Path(settings.knowledge_storage_dir)
+    storage_dir.mkdir(parents=True, exist_ok=True)
     yield
     dispose_engine()
 
@@ -100,3 +104,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
 
 app = create_app()
+
+
+if __name__ == "__main__":
+    # Allow ``python -m app.main`` (or ``python app/main.py``) to start the
+    # server with the configured PORT and 0.0.0.0 host, which is required by
+    # container platforms such as Railway. Local development can still use
+    # ``uvicorn app.main:app --port 8000`` directly.
+    import uvicorn
+
+    _settings = get_settings()
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=_settings.port,
+        reload=_settings.is_development,
+    )

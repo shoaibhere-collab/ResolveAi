@@ -534,3 +534,29 @@ def test_upload_records_embedding_failure(
         )
     ).all()
     assert chunks == []
+
+def test_knowledge_storage_dir_custom_and_missing(
+    client, knowledge_settings, acme, tmp_path
+) -> None:
+    """Verify the storage directory can be customized and is created when missing."""
+    # The knowledge_settings fixture already uses a temporary directory
+    custom_dir = knowledge_settings.knowledge_storage_path
+    assert not custom_dir.exists()  # Should be missing initially
+
+    # Upload a file; the directory should be created automatically
+    response = _upload(
+        client,
+        acme["owner_headers"],
+        b"Custom storage test content",
+        title="Custom storage",
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    # Verify the directory was created
+    assert custom_dir.exists()
+    # Verify the file exists under the custom directory
+    from pathlib import Path
+    relative = Path(str(acme["company"].id)) / f"{body['id']}.txt"
+    target = custom_dir / relative
+    assert target.is_file()
