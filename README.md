@@ -36,12 +36,15 @@ flowchart LR
 
 ## Screenshots
 
-Screenshots are not included yet. Add them under `docs/screenshots/` and link them here.
+![Dashboard overview](docs/screenshots/dashboard.png)
 
-- `docs/screenshots/dashboard.png` - Dashboard overview
-- `docs/screenshots/tickets.png` - Ticket classification
-- `docs/screenshots/knowledge-base.png` - Knowledge upload and search
-- `docs/screenshots/conversations.png` - Conversation and AI reply review
+![Inbox and conversation list](docs/screenshots/inbox.png)
+
+![Conversation detail with AI reply suggestion](docs/screenshots/conversation-detail.png)
+
+![Knowledge upload and search](docs/screenshots/knowledge-base.png)
+
+![Ticket classification](docs/screenshots/tickets.png)
 
 ## Prerequisites
 
