@@ -19,6 +19,9 @@ PyJWT>=2.10,<3
 # PDF text extraction for the knowledge base (free, local, no network).
 pypdf>=7.3,<8
 
+# HTTP client for OpenAI-compatible AI provider calls.
+httpx>=0.29,<0.30
+
 # Multipart form parsing for knowledge file uploads.
 python-multipart>=0.0.20,<1
 
