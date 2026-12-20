@@ -1,3 +1,5 @@
+![ResolveAI banner](docs/resolveai-banner.png)
+
 # ResolveAI
 
 ResolveAI is an AI-powered customer support platform. It combines a Next.js dashboard with a FastAPI backend to manage conversations, tickets, knowledge-base documents, and AI-assisted replies. Retrieval-augmented generation (RAG) grounds AI answers in uploaded PDF and TXT documents. Ticket classification includes confidence and review flags. AI replies require human approval before sending.
